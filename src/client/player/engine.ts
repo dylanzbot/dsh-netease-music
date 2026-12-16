@@ -42,16 +42,56 @@ const LEGACY_QUALITY_BR: Readonly<Record<string, NcmQualityLevel>> = {
   '990000': 'lossless',
 }
 
+/** 读取音质档位对应的会员等级。 */
+function levelTier(level: NcmQualityLevel): 'free' | 'vip' | 'svip' | undefined {
+  return SONG_QUALITY_OPTIONS.find((option) => option.level === level)?.tier
+}
+
+/** 持久化用户音质；localStorage 不可用时仅本次会话生效。 */
+function persistQuality(level: NcmQualityLevel): void {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.setItem(QUALITY_STORAGE_KEY, level)
+  } catch {
+    // localStorage 不可用时仅本次会话生效
+  }
+}
+
 /** 读取持久化的音质设置；非法 / 不可用则回退默认。 */
 function readStoredQuality(): NcmQualityLevel {
   try {
     if (typeof localStorage === 'undefined') return DEFAULT_SONG_QUALITY
     const raw = localStorage.getItem(QUALITY_STORAGE_KEY) ?? ''
-    if (SONG_QUALITY_OPTIONS.some((option) => option.level === raw)) return raw as NcmQualityLevel
-    return LEGACY_QUALITY_BR[raw] ?? DEFAULT_SONG_QUALITY
+    const level = SONG_QUALITY_OPTIONS.some((option) => option.level === raw)
+      ? raw as NcmQualityLevel
+      : LEGACY_QUALITY_BR[raw] ?? DEFAULT_SONG_QUALITY
+    return normalizeQualityForVip(level, false, false)
   } catch {
     return DEFAULT_SONG_QUALITY
   }
+}
+
+/** 判断音质档位是否属于当前会员态可用范围。 */
+export function isQualityAllowed(level: NcmQualityLevel, hasVip: boolean, isSvip: boolean): boolean {
+  const tier = levelTier(level)
+  if (tier === 'vip') return hasVip
+  if (tier === 'svip') return isSvip
+  return tier === 'free'
+}
+
+/** 会员态下可用的最高音质；SVIP 不限，VIP 可用全部 VIP 档，无会员仅免费档。 */
+export function highestQualityForVip(hasVip: boolean, isSvip: boolean): NcmQualityLevel {
+  if (isSvip) return 'vivid'
+  if (hasVip) return 'jyeffect'
+  return 'higher'
+}
+
+/** 将会员态不可用的音质归一化到当前可用最高档；可用音质保持不变。 */
+export function normalizeQualityForVip(
+  level: NcmQualityLevel,
+  hasVip: boolean,
+  isSvip: boolean,
+): NcmQualityLevel {
+  return isQualityAllowed(level, hasVip, isSvip) ? level : highestQualityForVip(hasVip, isSvip)
 }
 
 /** 音质等级 → 展示文案。 */
@@ -370,7 +410,16 @@ export function toggleMute(): void {
 
 /** 同步当前账号会员状态（hasVip 用于队列标签，isSvip 用于音质档位）。 */
 export function setVipStatus(vipType: number): void {
-  emit({ hasVip: vipType > 0, isSvip: vipType >= 110 })
+  const state = store.get()
+  const hasVip = vipType > 0
+  const isSvip = vipType >= 110
+  const quality = normalizeQualityForVip(state.quality, hasVip, isSvip)
+  if (quality !== state.quality) {
+    persistQuality(quality)
+    emit({ hasVip, isSvip, quality })
+    return
+  }
+  emit({ hasVip, isSvip })
 }
 
 /** 随机播放开关。 */
@@ -381,14 +430,17 @@ export function toggleShuffle(): void {
 /* 切换音质。 */
 export async function setQuality(level: NcmQualityLevel): Promise<void> {
   if (!SONG_QUALITY_OPTIONS.some((option) => option.level === level)) return
+  const currentState = store.get()
+  if (!isQualityAllowed(level, currentState.hasVip, currentState.isSvip)) {
+    playerNotice.publish(
+      levelTier(level) === 'svip' ? '切换音质失败，需要黑胶超级会员' : '切换音质失败，需要黑胶会员',
+    )
+    return
+  }
   if (store.get().busy) return
   const previous = store.get().quality
   if (previous === level) return
-  try {
-    if (typeof localStorage !== 'undefined') localStorage.setItem(QUALITY_STORAGE_KEY, level)
-  } catch {
-    // localStorage 不可用时仅本次会话生效
-  }
+  persistQuality(level)
   emit({ quality: level, busy: true })
 
   const state = store.get()

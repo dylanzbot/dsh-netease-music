@@ -3,10 +3,14 @@ import {
   AUDIO_MARKER_ATTR,
   formatStream,
   getPlayerState,
+  highestQualityForVip,
   isSongLiked,
+  isQualityAllowed,
+  normalizeQualityForVip,
   qualityLabel,
   qualityLabelOf,
   setVipStatus,
+  setQuality,
   setVolume,
   stopPlayback,
   subscribePlayer,
@@ -41,6 +45,28 @@ describe('engine 纯函数', () => {
 
   it('audio 节点标记属性名稳定（HMR 清理依赖它）', () => {
     expect(AUDIO_MARKER_ATTR).toBe('data-dsh-netease-music-audio')
+  })
+
+  it('isQualityAllowed：按档位区分免费 / 会员 / 超级会员权限', () => {
+    expect(isQualityAllowed('higher', false, false)).toBe(true)
+    expect(isQualityAllowed('exhigh', false, false)).toBe(false)
+    expect(isQualityAllowed('lossless', true, false)).toBe(true)
+    expect(isQualityAllowed('sky', true, false)).toBe(false)
+    expect(isQualityAllowed('vivid', false, true)).toBe(true)
+  })
+
+  it('highestQualityForVip：按会员态返回当前可用最高档', () => {
+    expect(highestQualityForVip(false, false)).toBe('higher')
+    expect(highestQualityForVip(true, false)).toBe('jyeffect')
+    expect(highestQualityForVip(false, true)).toBe('vivid')
+  })
+
+  it('normalizeQualityForVip：不可用的会员档位降级，可用档位保持', () => {
+    expect(normalizeQualityForVip('lossless', false, false)).toBe('higher')
+    expect(normalizeQualityForVip('vivid', true, false)).toBe('jyeffect')
+    expect(normalizeQualityForVip('higher', false, false)).toBe('higher')
+    expect(normalizeQualityForVip('lossless', true, false)).toBe('lossless')
+    expect(normalizeQualityForVip('vivid', false, true)).toBe('vivid')
   })
 })
 
@@ -106,6 +132,17 @@ describe('播放器 store', () => {
     setVipStatus(110)
     expect(getPlayerState().hasVip).toBe(true)
     expect(getPlayerState().isSvip).toBe(true)
+  })
+
+  it('setVipStatus 会员失效时把无损回退到较高', async () => {
+    setVipStatus(100)
+    await setQuality('lossless')
+    expect(getPlayerState().quality).toBe('lossless')
+
+    setVipStatus(0)
+    expect(getPlayerState().quality).toBe('higher')
+    expect(getPlayerState().hasVip).toBe(false)
+    expect(getPlayerState().isSvip).toBe(false)
   })
 
   it('isSongLiked：初始为空，喜欢列表为空时恒为 false', () => {
