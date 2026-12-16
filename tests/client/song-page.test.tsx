@@ -195,7 +195,7 @@ describe('歌曲播放层', () => {
     })
     expect(save.mock.calls[0]?.[0]).toMatchObject({
       url: 'blob:cover',
-      name: '上邪 - 小曲儿（专辑图）.jpg',
+      name: '小曲儿 - 上邪（封面图）.jpg',
       mediaType: 'image/jpeg',
       mode: 'download',
     })

@@ -55,7 +55,7 @@ export function buildLyricFileName(meta: LyricExportMeta, mode: LyricExportMode)
   const title = cleanText(meta.title, '歌曲').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim() || '歌曲'
   const artists = cleanText(meta.artists, '未知歌手').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim() || '未知歌手'
   const suffix = mode === 'original' ? '原文' : mode === 'translation' ? '翻译' : '原文+翻译'
-  return `${title} - ${artists}（${suffix}）.lrc`
+  return `${artists} - ${title}（${suffix}）.lrc`
 }
 
 /** 触发浏览器下载歌词文件。 */

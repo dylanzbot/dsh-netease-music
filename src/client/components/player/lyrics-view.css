@@ -5,7 +5,7 @@
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 12%, #000 82%, transparent);
   scrollbar-width: none;
 }
 
@@ -14,7 +14,7 @@
 }
 
 .ncm-lyrics__inner {
-  padding: 42% 0;
+  padding: 12px 0 42%;
 }
 
 .ncm-lyrics__line {

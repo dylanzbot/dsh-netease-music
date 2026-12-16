@@ -25,7 +25,7 @@ function cleanFileNamePart(value: string, fallback: string): string {
 export function buildAlbumImageFileName(meta: AlbumImageExportMeta): string {
   const title = cleanFileNamePart(meta.title, '歌曲')
   const artists = cleanFileNamePart(meta.artists, '未知歌手')
-  return `${title} - ${artists}（专辑图）.jpg`
+  return `${artists} - ${title}（封面图）.jpg`
 }
 
 /** 读取 dsh Desktop 注入的文件保存接口；非 Desktop 环境返回 undefined。 */

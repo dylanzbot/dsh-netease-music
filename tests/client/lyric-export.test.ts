@@ -31,8 +31,8 @@ describe('歌词导出', () => {
   })
 
   it('文件名清洗非法字符并带导出范围', () => {
-    expect(buildLyricFileName(meta, 'original')).toBe('歌曲名 - 歌手A  歌手B（原文）.lrc')
-    expect(buildLyricFileName(meta, 'translation')).toBe('歌曲名 - 歌手A  歌手B（翻译）.lrc')
-    expect(buildLyricFileName(meta, 'both')).toBe('歌曲名 - 歌手A  歌手B（原文+翻译）.lrc')
+    expect(buildLyricFileName(meta, 'original')).toBe('歌手A  歌手B - 歌曲名（原文）.lrc')
+    expect(buildLyricFileName(meta, 'translation')).toBe('歌手A  歌手B - 歌曲名（翻译）.lrc')
+    expect(buildLyricFileName(meta, 'both')).toBe('歌手A  歌手B - 歌曲名（原文+翻译）.lrc')
   })
 })

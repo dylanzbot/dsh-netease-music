@@ -17,7 +17,7 @@ beforeEach(() => {
 
 describe('专辑图导出', () => {
   it('生成安全文件名', () => {
-    expect(buildAlbumImageFileName(meta)).toBe('歌曲名 - 歌手A  歌手B（专辑图）.jpg')
+    expect(buildAlbumImageFileName(meta)).toBe('歌手A  歌手B - 歌曲名（封面图）.jpg')
   })
 
   it('读取 Desktop 文件保存接口', () => {
@@ -47,7 +47,7 @@ describe('专辑图导出', () => {
     expect(createObjectURL).toHaveBeenCalledWith(blob)
     expect(save).toHaveBeenCalledWith({
       url: 'blob:cover',
-      name: '歌曲名 - 歌手A  歌手B（专辑图）.jpg',
+      name: '歌手A  歌手B - 歌曲名（封面图）.jpg',
       mediaType: 'text/plain;charset=utf-8',
       mode: 'download',
     })
