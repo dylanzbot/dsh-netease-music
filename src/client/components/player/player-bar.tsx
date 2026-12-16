@@ -1,7 +1,7 @@
 /* 底部固定音乐播放栏（QQ 音乐风格布局）。 */
 
 import type { NcmSongDTO } from '../../../types/index.js'
-import { useRef, useState } from 'react'
+import { useRef, useState, type Ref } from 'react'
 import { useNcmPlayer } from '../../hooks/use-player.js'
 import {
   next,
@@ -18,6 +18,7 @@ import {
 import { NcmImage } from '../base/image.js'
 import {
   NcmCommentIcon,
+  NcmFullscreenIcon,
   NcmHeartIcon,
   NcmNextIcon,
   NcmPrevIcon,
@@ -36,17 +37,32 @@ import './player-bar.css'
 export interface NcmPlayerBarProps {
   /** 打开评论抽屉（传整首歌，供评论抽屉展示歌手 / 专辑）。 */
   readonly onOpenComments?: (song: NcmSongDTO) => void
+  /** 当前歌曲播放层是否展开。 */
+  readonly nowPlayingOpen?: boolean
+  /** 展开 / 收起歌曲播放层。 */
+  readonly onToggleNowPlaying?: () => void
+  /** 封面入口引用，供播放层收起后归还焦点。 */
+  readonly coverButtonRef?: Ref<HTMLButtonElement>
 }
 
 /** 底部播放栏。 */
-export function NcmPlayerBar({ onOpenComments }: NcmPlayerBarProps = {}) {
+export function NcmPlayerBar({
+  onOpenComments,
+  nowPlayingOpen = false,
+  onToggleNowPlaying,
+  coverButtonRef,
+}: NcmPlayerBarProps = {}) {
   const state = useNcmPlayer()
   const [queueOpen, setQueueOpen] = useState(false)
   const queueBtnRef = useRef<HTMLButtonElement | null>(null)
   const current = state.current
   const hasSong = current !== null
+  const canOpenNowPlaying = hasSong && onToggleNowPlaying !== undefined
   const liked = current !== null && state.likedIds.includes(current.id)
   const duration = state.duration > 0 ? state.duration : (current?.durationMs ?? 0) / 1000
+  const nowPlayingLabel = hasSong
+    ? `${nowPlayingOpen ? '收起' : '展开'}歌曲播放页：${current.name}`
+    : '播放歌曲后可展开歌曲播放页'
 
   return (
     <footer className={`ncm-player${hasSong ? ' ncm-player--active' : ''}`} aria-label="音乐播放栏">
@@ -66,12 +82,29 @@ export function NcmPlayerBar({ onOpenComments }: NcmPlayerBarProps = {}) {
       />
 
       <div className="ncm-player__track">
-        <NcmImage
-          className="ncm-player__cover"
-          src={current?.coverUrl}
-          variant="player"
-          loading="eager"
-        />
+        <button
+          ref={coverButtonRef}
+          type="button"
+          className="ncm-player__cover-btn"
+          aria-label={nowPlayingLabel}
+          aria-expanded={nowPlayingOpen}
+          aria-haspopup="dialog"
+          title={hasSong ? (nowPlayingOpen ? '收起歌曲播放页' : '展开歌曲播放页') : undefined}
+          disabled={!canOpenNowPlaying}
+          onClick={onToggleNowPlaying}
+        >
+          <NcmImage
+            className="ncm-player__cover"
+            src={current?.coverUrl}
+            variant="player"
+            loading="eager"
+          />
+          {canOpenNowPlaying ? (
+            <span className="ncm-player__cover-overlay" aria-hidden="true">
+              <NcmFullscreenIcon size={21} />
+            </span>
+          ) : null}
+        </button>
         <div className="ncm-player__info">
           <div className="ncm-player__title" title={current?.name ?? ''}>
             <span className="ncm-player__title-text ncm-ellipsis">{current?.name ?? '还没有播放中的歌曲'}</span>

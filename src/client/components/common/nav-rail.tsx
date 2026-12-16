@@ -11,12 +11,19 @@ export interface NcmNavRailProps {
   readonly active: NcmRailTab
   readonly onSelect: (tab: NcmRailTab) => void
   readonly onLogout: () => void
+  /** 歌曲播放层展开时隐藏导航。 */
+  readonly hidden?: boolean
 }
 
 /** 网易云音乐导航。 */
-export function NcmNavRail({ active, onSelect, onLogout }: NcmNavRailProps) {
+export function NcmNavRail({ active, onSelect, onLogout, hidden = false }: NcmNavRailProps) {
   return (
-    <nav className="ncm-nav-rail" aria-label="网易云音乐导航">
+    <nav
+      className="ncm-nav-rail"
+      aria-label="网易云音乐导航"
+      aria-hidden={hidden ? true : undefined}
+      data-hidden={hidden ? 'true' : undefined}
+    >
       <button
         type="button"
         className={`ncm-nav-rail__btn${active === 'home' ? ' ncm-nav-rail__btn--active' : ''}`}

@@ -34,24 +34,87 @@ body[data-ds-dark-theme] .ncm-player {
   min-width: 0;
 }
 
-.ncm-player__cover {
+.ncm-player__cover-btn {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: center;
   flex: 0 0 auto;
   width: 58px;
   height: 58px;
+  padding: 0;
+  border: 0;
   overflow: hidden;
   border-radius: 11px;
-  background: var(--ncm-hover);
-  color: var(--ncm-muted);
+  background: transparent;
   box-shadow: 0 8px 20px rgba(20, 16, 14, 0.12);
+  cursor: pointer;
+}
+
+.ncm-player__cover-btn:disabled {
+  cursor: default;
+}
+
+.ncm-player__cover-btn:focus-visible {
+  outline: 2px solid var(--player-accent);
+  outline-offset: 2px;
+}
+
+.ncm-player__cover {
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
 }
 
 .ncm-player__cover img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+}
+
+.ncm-player__cover-overlay {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: inherit;
+  background: rgba(12, 12, 14, 0.34);
+  color: #fff;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity var(--ncm-motion-fast) ease;
+}
+
+.ncm-player__cover-overlay svg {
+  transform: scale(0.9);
+  transition: transform var(--ncm-motion-fast) var(--ncm-motion-ease);
+}
+
+.ncm-player__cover-btn:focus-visible .ncm-player__cover-overlay {
+  opacity: 1;
+}
+
+.ncm-player__cover-btn:focus-visible .ncm-player__cover-overlay svg {
+  transform: scale(1);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ncm-player__cover-btn:hover:not(:disabled) .ncm-player__cover-overlay {
+    opacity: 1;
+  }
+
+  .ncm-player__cover-btn:hover:not(:disabled) .ncm-player__cover-overlay svg {
+    transform: scale(1);
+  }
+}
+
+.ncm-player__cover-btn:active:not(:disabled) .ncm-player__cover-overlay {
+  opacity: 1;
+}
+
+.ncm-player__cover-btn:active:not(:disabled) .ncm-player__cover-overlay svg {
+  transform: scale(0.94);
 }
 
 .ncm-player__info {
@@ -270,7 +333,7 @@ body[data-ds-dark-theme] .ncm-player {
     display: none;
   }
 
-  .ncm-player__cover {
+  .ncm-player__cover-btn {
     width: 48px;
     height: 48px;
   }

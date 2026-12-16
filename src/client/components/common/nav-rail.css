@@ -30,8 +30,22 @@
   box-shadow:
     0 18px 42px rgba(20, 16, 14, 0.12),
     inset 0 1px 0 rgba(255, 255, 255, 0.5);
-  backdrop-filter: blur(16px);
   transform: translateY(-50%);
+  transition:
+    opacity var(--ncm-motion-fast) ease,
+    visibility 0s linear 0s,
+    transform var(--ncm-motion-fast) ease;
+}
+
+.ncm-nav-rail[data-hidden="true"] {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translateY(-50%) translateX(8px);
+  transition:
+    opacity var(--ncm-motion-fast) ease,
+    visibility 0s linear var(--ncm-motion-fast),
+    transform var(--ncm-motion-fast) ease;
 }
 
 body[data-ds-dark-theme] .ncm-nav-rail {

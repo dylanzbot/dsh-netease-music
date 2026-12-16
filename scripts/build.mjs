@@ -82,12 +82,15 @@ async function inlineCssIntoFactory() {
     // 浏览器代码里的注释，标记这段注入器是构建脚本自动生成的。
     `// [${ID}] auto-generated CSS injector (from @tsdown/css output)`,
     `var css = ${JSON.stringify(cssText)};`,
-    `if (typeof document !== 'undefined' && document.querySelector('style[data-plugin-css=' + JSON.stringify(${JSON.stringify(tagId)}) + ']') === null) {`,
-    `  var tag = document.createElement('style');`,
-    `  tag.dataset.plugin = ${JSON.stringify(ID)};`,
-    `  tag.dataset.pluginCss = ${JSON.stringify(tagId)};`,
+    `if (typeof document !== 'undefined') {`,
+    `  var tag = document.querySelector('style[data-plugin-css=' + JSON.stringify(${JSON.stringify(tagId)}) + ']');`,
+    `  if (tag === null) {`,
+    `    tag = document.createElement('style');`,
+    `    tag.dataset.plugin = ${JSON.stringify(ID)};`,
+    `    tag.dataset.pluginCss = ${JSON.stringify(tagId)};`,
+    `    document.head.appendChild(tag);`,
+    `  }`,
     `  tag.textContent = css;`,
-    `  document.head.appendChild(tag);`,
     `}`,
   ].join('\n')
 

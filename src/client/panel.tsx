@@ -17,6 +17,7 @@ import { NcmNavRail } from './components/common/nav-rail.js'
 import { NcmAlbumModal } from './components/album/album-modal.js'
 import { NcmConfirmModal } from './components/base/confirm-modal.js'
 import { NcmPlayerBar } from './components/player/player-bar.js'
+import { NcmSongPage } from './components/player/song-page.js'
 import { NcmRelationModal } from './components/user/relation-modal.js'
 import { NcmToast } from './components/base/toast.js'
 import { NcmCommentDrawer } from './components/comment/comment-drawer.js'
@@ -57,9 +58,12 @@ export function NcmPanel() {
   const [logoutConfirmOpen, setLogoutConfirmOpen] = useState(false)
   const [relationKind, setRelationKind] = useState<'follows' | 'fans' | null>(null)
   const [commentSong, setCommentSong] = useState<NcmSongDTO | null>(null)
+  const [nowPlayingOpen, setNowPlayingOpen] = useState(false)
   const [settings, setSettings] = useState<NcmSettingsDTO>({ showFollowStats: true })
   const bootSeq = useRef(0)
   const toastTimer = useRef<number | null>(null)
+  const mainContentRef = useRef<HTMLDivElement | null>(null)
+  const nowPlayingTriggerRef = useRef<HTMLButtonElement | null>(null)
 
   /** 重新判断登录态并加载「我的」数据。 */
   const load = useCallback(async () => {
@@ -150,6 +154,7 @@ export function NcmPanel() {
     setMe(null)
     setActivePlaylist(null)
     setActiveArtist(null)
+    setNowPlayingOpen(false)
     setPhase('guest')
     setLogoutConfirmOpen(false)
   }, [])
@@ -160,6 +165,24 @@ export function NcmPanel() {
     if (toastTimer.current !== null) window.clearTimeout(toastTimer.current)
     toastTimer.current = window.setTimeout(() => setToast(null), 2200)
   }, [])
+
+  const closeNowPlaying = useCallback(() => {
+    setNowPlayingOpen(false)
+    nowPlayingTriggerRef.current?.focus()
+  }, [])
+  const toggleNowPlaying = useCallback(() => {
+    if (nowPlayingOpen) closeNowPlaying()
+    else setNowPlayingOpen(true)
+  }, [closeNowPlaying, nowPlayingOpen])
+
+  // 播放层展开时锁住底层页面，底部播放栏与右侧导航仍可操作。
+  useEffect(() => {
+    const content = mainContentRef.current
+    if (content === null) return
+    if (nowPlayingOpen) content.setAttribute('inert', '')
+    else content.removeAttribute('inert')
+    return () => content.removeAttribute('inert')
+  }, [nowPlayingOpen, phase])
 
   /** 搜索 / 新歌点击：加入播放并开始播放。 */
   const handlePickSong = useCallback((song: NcmSongDTO, queue?: readonly NcmSongDTO[], index?: number) => {
@@ -228,52 +251,64 @@ export function NcmPanel() {
     <div className="ncm-panel">
       <div className="ncm-shell">
         <div className="ncm-shell__main">
-          {activePlaylist !== null ? (
-            <PlaylistPage
-              playlist={activePlaylist}
-              me={me}
-              onBack={() => {
-                setActivePlaylist(null)
-                void refreshPlaylists()
-              }}
-              onSelectPlaylist={setActivePlaylist}
-              onPlayQueue={(songs, index) => playSongs(songs, index)}
-              onMeChanged={() => void refreshPlaylists()}
-            />
-          ) : tab === 'artist' && activeArtist !== null ? (
-            <ArtistPage
-              artistId={activeArtist.id}
-              hasVip={me.profile.vipType > 0 || me.profile.vipLevel !== undefined}
-              onBack={() => setActiveArtist(null)}
-              onPlayQueue={(songs, index) => playSongs(songs, index)}
-              onNotice={showToast}
-            />
-          ) : tab === 'artist' ? (
-            <ArtistListPage onOpenArtist={(artist) => setActiveArtist({ id: artist.id, name: artist.name })} />
-          ) : tab === 'home' ? (
-            <HomePage
-              profile={me.profile}
-              onPickSong={handlePickSong}
-              onOpenPlaylist={handleOpenPlaylist}
-              onPlayPlaylist={handlePlayPlaylist}
-              onOpenArtist={handleOpenArtistFromSearch}
-              onOpenAlbum={setActiveAlbum}
-            />
-          ) : (
-            <MinePage
-              me={me}
-              onPickSong={handlePickSong}
-              onOpenPlaylist={handleOpenPlaylist}
-              onPlayPlaylist={handlePlayPlaylist}
-              onOpenRelation={(kind: NcmRelationKindVO) => setRelationKind(kind)}
-              showFollowStats={settings.showFollowStats}
-              onOpenArtist={handleOpenArtistFromSearch}
-              onOpenAlbum={setActiveAlbum}
-            />
-          )}
+          <div
+            ref={mainContentRef}
+            className="ncm-shell__content"
+            aria-hidden={nowPlayingOpen ? true : undefined}
+          >
+            {activePlaylist !== null ? (
+              <PlaylistPage
+                playlist={activePlaylist}
+                me={me}
+                onBack={() => {
+                  setActivePlaylist(null)
+                  void refreshPlaylists()
+                }}
+                onSelectPlaylist={setActivePlaylist}
+                onPlayQueue={(songs, index) => playSongs(songs, index)}
+                onMeChanged={() => void refreshPlaylists()}
+              />
+            ) : tab === 'artist' && activeArtist !== null ? (
+              <ArtistPage
+                artistId={activeArtist.id}
+                hasVip={me.profile.vipType > 0 || me.profile.vipLevel !== undefined}
+                onBack={() => setActiveArtist(null)}
+                onPlayQueue={(songs, index) => playSongs(songs, index)}
+                onNotice={showToast}
+              />
+            ) : tab === 'artist' ? (
+              <ArtistListPage onOpenArtist={(artist) => setActiveArtist({ id: artist.id, name: artist.name })} />
+            ) : tab === 'home' ? (
+              <HomePage
+                profile={me.profile}
+                onPickSong={handlePickSong}
+                onOpenPlaylist={handleOpenPlaylist}
+                onPlayPlaylist={handlePlayPlaylist}
+                onOpenArtist={handleOpenArtistFromSearch}
+                onOpenAlbum={setActiveAlbum}
+              />
+            ) : (
+              <MinePage
+                me={me}
+                onPickSong={handlePickSong}
+                onOpenPlaylist={handleOpenPlaylist}
+                onPlayPlaylist={handlePlayPlaylist}
+                onOpenRelation={(kind: NcmRelationKindVO) => setRelationKind(kind)}
+                showFollowStats={settings.showFollowStats}
+                onOpenArtist={handleOpenArtistFromSearch}
+                onOpenAlbum={setActiveAlbum}
+              />
+            )}
+          </div>
+          <NcmSongPage open={nowPlayingOpen} onClose={closeNowPlaying} />
         </div>
 
-        <NcmPlayerBar onOpenComments={(song) => setCommentSong(song)} />
+        <NcmPlayerBar
+          nowPlayingOpen={nowPlayingOpen}
+          onToggleNowPlaying={toggleNowPlaying}
+          coverButtonRef={nowPlayingTriggerRef}
+          onOpenComments={(song) => setCommentSong(song)}
+        />
 
         <NcmRelationModal kind={relationKind} onClose={() => setRelationKind(null)} onNotice={showToast} />
 
@@ -296,9 +331,11 @@ export function NcmPanel() {
 
         <NcmNavRail
           active={tab}
+          hidden={nowPlayingOpen}
           onSelect={(next) => {
             setActivePlaylist(null)
             setActiveArtist(null)
+            setNowPlayingOpen(false)
             setTab(next)
             if (next === 'mine') void refreshPlaylists()
           }}

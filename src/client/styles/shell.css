@@ -27,7 +27,14 @@
 
 .ncm-shell__main {
   position: relative;
+  isolation: isolate;
   flex: 1;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.ncm-shell__content {
+  height: 100%;
   min-height: 0;
   overflow: hidden;
 }

@@ -409,6 +409,15 @@ export function NcmExitFullscreenIcon(props: NcmIconProps) {
   )
 }
 
+/** 关闭（叉号）。 */
+export function NcmCloseIcon(props: NcmIconProps) {
+  return (
+    <Icon {...props}>
+      <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
+    </Icon>
+  )
+}
+
 /** 更多（三个点）。 */
 export function NcmMoreIcon(props: NcmIconProps) {
   return (
