@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.2.1](https://github.com/dylanzbot/dsh-netease-music/compare/v1.2.0...v1.2.1) (2026-12-16)
+
+
+### 修复
+
+* **player:** 会员失效后回退音质 ([c633425](https://github.com/dylanzbot/dsh-netease-music/commit/c633425fcb67491857152e25c9017b2880fa4861))
+
 ## [1.2.0](https://github.com/dylanzbot/dsh-netease-music/compare/v1.1.0...v1.2.0) (2026-12-16)
 
 
