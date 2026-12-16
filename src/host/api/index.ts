@@ -74,5 +74,5 @@ export {
   searchSongsWithTotal,
   setSongLike,
 } from './song.api.js'
-export { parseLrc } from './song.api.js'
+export { parseLrc, parseLrcWithTranslation } from './song.api.js'
 export type { NcmQualitySpec, NcmSongUrl } from './song.api.js'

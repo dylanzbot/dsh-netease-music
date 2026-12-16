@@ -6,6 +6,7 @@ export interface LyricLineVO {
   readonly time: number
   readonly text: string
   /** 对应时间点的翻译歌词；没有翻译时为空。 */
+  readonly translation?: string
 }
 
 /** 标准化后的歌词数据。 */

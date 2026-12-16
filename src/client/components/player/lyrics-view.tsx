@@ -34,14 +34,17 @@ export function LyricsView({ lines, currentTime }: LyricsViewProps) {
     <div ref={containerRef} className="ncm-lyrics" aria-label="歌曲歌词">
       <div className="ncm-lyrics__inner">
         {lines.length === 0 ? null : lines.map((line, index) => (
-          <p
+          <div
             key={`${line.time}-${index}`}
             ref={index === activeIndex ? activeElementRef : undefined}
             className={`ncm-lyrics__line${index === activeIndex ? ' ncm-lyrics__line--active' : ''}`}
             aria-current={index === activeIndex ? 'true' : undefined}
           >
-            {line.text || '…'}
-          </p>
+            <p className="ncm-lyrics__text">{line.text}</p>
+            {line.translation === undefined || line.translation === '' ? null : (
+              <p className="ncm-lyrics__translation">{line.translation}</p>
+            )}
+          </div>
         ))}
       </div>
     </div>

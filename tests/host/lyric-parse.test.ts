@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseLrc } from '../../src/host/api/song.api.js'
+import { parseLrc, parseLrcWithTranslation } from '../../src/host/api/song.api.js'
 
 describe('parseLrc', () => {
   it('解析多行、一行多时间戳与 offset', () => {
@@ -25,3 +25,23 @@ describe('parseLrc', () => {
   })
 })
 
+describe('parseLrcWithTranslation', () => {
+  it('按时间把翻译合并到原文行', () => {
+    const lines = parseLrcWithTranslation(
+      '[00:01.00]hello\n[00:03.00]world',
+      '[00:01.00]你好\n[00:03.00]世界',
+    )
+    expect(lines).toEqual([
+      { time: 1, text: 'hello', translation: '你好' },
+      { time: 3, text: 'world', translation: '世界' },
+    ])
+  })
+
+  it('缺少翻译时保持原文行不变', () => {
+    const lines = parseLrcWithTranslation('[00:01.00]hello\n[00:03.00]world', '[00:03.00]世界')
+    expect(lines).toEqual([
+      { time: 1, text: 'hello' },
+      { time: 3, text: 'world', translation: '世界' },
+    ])
+  })
+})

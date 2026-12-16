@@ -27,6 +27,26 @@
 
 .ncm-lyrics__line--active {
   color: var(--ncm-ink);
-  font-size: 18px;
   font-weight: 600;
+}
+
+.ncm-lyrics__text,
+.ncm-lyrics__translation {
+  margin: 0;
+}
+
+.ncm-lyrics__line--active .ncm-lyrics__text {
+  font-size: 18px;
+}
+
+.ncm-lyrics__translation {
+  margin-top: 4px;
+  color: var(--ncm-muted);
+  font-size: 13px;
+}
+
+.ncm-lyrics__line--active .ncm-lyrics__translation {
+  color: var(--ncm-ink);
+  font-size: 14px;
+  opacity: 0.78;
 }

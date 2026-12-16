@@ -4,7 +4,7 @@
  * @module @dylanzbot/dsh-netease-music/host/api/ncm-song
  */
 
-import type { NcmQualityLevel, NcmSongDTO, SongLyricVO } from '../../types/index.js'
+import type { LyricLineVO, NcmQualityLevel, NcmSongDTO, SongLyricVO } from '../../types/index.js'
 import { eapiPostWithCookie } from '../utils/eapi.js'
 import { weapiPost } from '../utils/weapi.js'
 import { csrfFromCookie } from '../../utils/ncm.js'
@@ -161,6 +161,29 @@ export function parseLrc(raw: string): LyricLineVO[] {
   return lines.sort((left, right) => left.time - right.time)
 }
 
+/** 把翻译歌词按时间合并到原文行；没有翻译的行保持原样。 */
+export function parseLrcWithTranslation(raw: string, translatedRaw: string): LyricLineVO[] {
+  const lines = parseLrc(raw)
+  const translations = new Map<string, string[]>()
+  for (const line of parseLrc(translatedRaw)) {
+    if (line.text === '') continue
+    const key = line.time.toFixed(2)
+    const values = translations.get(key) ?? []
+    values.push(line.text)
+    translations.set(key, values)
+  }
+  const used = new Map<string, number>()
+  return lines.map((line) => {
+    const key = line.time.toFixed(2)
+    const values = translations.get(key) ?? []
+    const index = used.get(key) ?? 0
+    const translation = values[index]
+    if (translation === undefined) return line
+    used.set(key, index + 1)
+    return { ...line, translation }
+  })
+}
+
 /** 拉取并标准化歌曲歌词。 */
 export async function fetchSongLyric(id: number, cookie: string, signal?: AbortSignal): Promise<SongLyricVO> {
   const { body } = await weapiPost('/song/lyric', {
@@ -173,12 +196,13 @@ export async function fetchSongLyric(id: number, cookie: string, signal?: AbortS
 
   const data = body as {
     lrc?: { lyric?: string }
+    tlyric?: { lyric?: string }
     pureMusic?: boolean
   }
   const raw = data.lrc?.lyric ?? ''
   return {
     songId: id,
-    lines: parseLrc(raw),
+    lines: parseLrcWithTranslation(raw, data.tlyric?.lyric ?? ''),
     instrumental: data.pureMusic === true || (raw === '' && data.pureMusic !== false),
   }
 }

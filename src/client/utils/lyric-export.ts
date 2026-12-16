@@ -3,7 +3,7 @@
 import type { LyricLineVO } from '../../types/lyric.js'
 
 /** 歌词导出范围。 */
-export type LyricExportMode = 'original'
+export type LyricExportMode = 'original' | 'translation' | 'both'
 
 /** 导出歌词所需的歌曲信息。 */
 export interface LyricExportMeta {
@@ -41,7 +41,11 @@ export function buildLyricExport(
   const body = lines.flatMap((line) => {
     const stamp = formatLrcTime(line.time)
     if (mode === 'original') return line.text === '' ? [] : [`${stamp}${line.text}`]
-      return line.text === '' ? [] : [`${stamp}${line.text}`]
+    if (mode === 'translation') return line.translation === undefined || line.translation === '' ? [] : [`${stamp}${line.translation}`]
+    return [
+      ...(line.text === '' ? [] : [`${stamp}${line.text}`]),
+      ...(line.translation === undefined || line.translation === '' ? [] : [`${stamp}${line.translation}`]),
+    ]
   })
   return [...header, ...body].join('\n')
 }
@@ -50,7 +54,7 @@ export function buildLyricExport(
 export function buildLyricFileName(meta: LyricExportMeta, mode: LyricExportMode): string {
   const title = cleanText(meta.title, '歌曲').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim() || '歌曲'
   const artists = cleanText(meta.artists, '未知歌手').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '').trim() || '未知歌手'
-  const suffix = mode === 'original' ? '原文' : '原文'
+  const suffix = mode === 'original' ? '原文' : mode === 'translation' ? '翻译' : '原文+翻译'
   return `${title} - ${artists}（${suffix}）.lrc`
 }
 
