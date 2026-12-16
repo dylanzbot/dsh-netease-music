@@ -156,6 +156,26 @@ body[data-ds-dark-theme] .ncm-song-page {
   position: relative;
 }
 
+.ncm-song-page__export-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 12px;
+  transition:
+    background 0.16s ease,
+    color 0.16s ease,
+    transform 0.16s ease;
+}
+
+.ncm-song-page__export-btn:hover:not(:disabled) {
+  background: var(--ncm-hover);
+  color: var(--ncm-ink);
+  transform: translateY(-1px);
+}
+
 .ncm-song-page__export-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;

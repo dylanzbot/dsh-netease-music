@@ -6,7 +6,9 @@ import { useSongLyric } from '../../hooks/use-song-lyric.js'
 import { NcmCloseIcon, NcmDownloadIcon } from '../base/icons.js'
 import { NcmImage } from '../base/image.js'
 import { NcmPopover } from '../base/popover.js'
+import { downloadAlbumImage } from '../../utils/image-export.js'
 import { downloadLyrics, type LyricExportMode } from '../../utils/lyric-export.js'
+import { logError } from '../../utils/logger.js'
 import { LyricsView } from './lyrics-view.js'
 import './song-page.css'
 
@@ -33,6 +35,7 @@ export function NcmSongPage({ open, onClose }: NcmSongPageProps) {
   const lyricLines = lyricState.lyric?.lines ?? []
   const canExport = lyricLines.length > 0
   const hasTranslation = lyricLines.some((line) => line.translation !== undefined && line.translation !== '')
+  const coverSource = current?.coverLargeUrl ?? current?.coverUrl ?? ''
 
   useEffect(() => {
     setExportOpen(false)
@@ -40,6 +43,15 @@ export function NcmSongPage({ open, onClose }: NcmSongPageProps) {
 
   const handleExport = (mode: LyricExportMode) => {
     downloadLyrics(lyricLines, { title, artists }, mode)
+    setExportOpen(false)
+  }
+
+  const handleExportAlbumImage = () => {
+    void downloadAlbumImage(coverSource, { title, artists }).catch((error: unknown) => {
+      logError('song-page/album-export', '专辑图导出失败', {
+        message: error instanceof Error ? error.message : String(error),
+      })
+    })
     setExportOpen(false)
   }
 
@@ -95,13 +107,13 @@ export function NcmSongPage({ open, onClose }: NcmSongPageProps) {
                 ref={exportButtonRef}
                 type="button"
                 className="ncm-song-page__export-btn ncm-icon-btn"
-                aria-label="导出歌词"
+                aria-label="导出"
                 aria-haspopup="menu"
                 aria-expanded={exportOpen}
                 disabled={!canExport}
                 onClick={() => setExportOpen((value) => !value)}
               >
-                <NcmDownloadIcon size={17} />
+                <NcmDownloadIcon size={22} />
               </button>
               <NcmPopover
                 open={exportOpen}
@@ -109,8 +121,9 @@ export function NcmSongPage({ open, onClose }: NcmSongPageProps) {
                 anchorRef={exportButtonRef}
                 className="ncm-song-page__export-menu"
                 role="menu"
-                ariaLabel="导出歌词"
+                ariaLabel="导出"
               >
+                <button type="button" role="menuitem" disabled={coverSource === ''} onClick={handleExportAlbumImage}>导出专辑图</button>
                 <button type="button" role="menuitem" onClick={() => handleExport('original')}>导出歌词</button>
                 <button type="button" role="menuitem" disabled={!hasTranslation} onClick={() => handleExport('translation')}>导出歌词翻译</button>
                 <button type="button" role="menuitem" disabled={!hasTranslation} onClick={() => handleExport('both')}>导出歌词原文+翻译</button>

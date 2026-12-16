@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 import type { NcmMeDTO, NcmSongDTO } from '../../src/types/index.js'
-import { cleanup, fireEvent, render, screen, within } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { getAuthStatus, getMe, logout as requestLogout } from '../../src/client/api/account.api.js'
 import { getSettings } from '../../src/client/api/settings.api.js'
@@ -128,7 +128,7 @@ describe('歌曲播放层', () => {
     expect(await within(dialog).findByText('第一句歌词')).toBeTruthy()
     expect(dialog.querySelector('img')?.getAttribute('src')).toBe(song.coverLargeUrl)
     expect(within(dialog).getByText('first lyric line')).toBeTruthy()
-    expect(within(dialog).getByRole('button', { name: '导出歌词' })).toBeTruthy()
+    expect(within(dialog).getByRole('button', { name: '导出' })).toBeTruthy()
     expect(within(dialog).getByRole('button', { name: '收起歌曲播放页' })).toBe(document.activeElement)
     expect(cover.getAttribute('aria-expanded')).toBe('true')
     expect(dialog.getAttribute('data-open')).toBe('true')
@@ -163,13 +163,43 @@ describe('歌曲播放层', () => {
     fireEvent.click(screen.getByRole('button', { name: '展开歌曲播放页：上邪' }))
     await screen.findByText('first lyric line')
 
-    fireEvent.click(screen.getByRole('button', { name: '导出歌词' }))
-    const menu = screen.getByRole('menu', { name: '导出歌词' })
+    fireEvent.click(screen.getByRole('button', { name: '导出' }))
+    const menu = screen.getByRole('menu', { name: '导出' })
     fireEvent.click(within(menu).getByRole('menuitem', { name: '导出歌词原文+翻译' }))
 
     expect(click).toHaveBeenCalledTimes(1)
     expect(createObjectURL).toHaveBeenCalledTimes(1)
-    expect(screen.queryByRole('menu', { name: '导出歌词' })).toBeNull()
+    expect(screen.queryByRole('menu', { name: '导出' })).toBeNull()
+  })
+
+  it('导出菜单提供专辑图下载', async () => {
+    const save = vi.fn(async () => ({ status: 'requested' }))
+    ;(window as Window & { dshDesktop?: unknown }).dshDesktop = { fileActions: { save } }
+    vi.stubGlobal('fetch', vi.fn(async () => new Response(new Blob([new Uint8Array([1])]), { status: 200 })))
+    vi.stubGlobal('URL', {
+      createObjectURL: () => 'blob:cover',
+      revokeObjectURL: vi.fn(),
+    })
+
+    render(<NcmPanel />)
+    await screen.findByText('tester')
+    fireEvent.click(screen.getByRole('button', { name: '展开歌曲播放页：上邪' }))
+    await screen.findByText('first lyric line')
+
+    fireEvent.click(screen.getByRole('button', { name: '导出' }))
+    const menu = screen.getByRole('menu', { name: '导出' })
+    fireEvent.click(within(menu).getByRole('menuitem', { name: '导出专辑图' }))
+
+    await waitFor(() => {
+      expect(save).toHaveBeenCalledTimes(1)
+    })
+    expect(save.mock.calls[0]?.[0]).toMatchObject({
+      url: 'blob:cover',
+      name: '上邪 - 小曲儿（专辑图）.jpg',
+      mediaType: 'image/jpeg',
+      mode: 'download',
+    })
+    expect(screen.queryByRole('menu', { name: '导出' })).toBeNull()
   })
 
   it('按 Esc 收起播放层并把焦点还给封面', async () => {
