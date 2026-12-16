@@ -8,7 +8,7 @@ import type { NcmQualityLevel, NcmSongDTO } from '../../types/index.js'
 import { eapiPostWithCookie } from '../utils/eapi.js'
 import { weapiPost } from '../utils/weapi.js'
 import { csrfFromCookie } from '../../utils/ncm.js'
-import { getNcm, mapSong, numberOr, postNcm, imageUrl, NCM_IMAGE_SIZE, type RawSearchSong } from './common.api.js'
+import { getNcm, httpsUrl, mapSong, numberOr, postNcm, imageUrl, NCM_IMAGE_SIZE, type RawSearchSong } from './common.api.js'
 import { NcmApiError } from '../error/index.js'
 
 /** 音质等级规格：br 用于明文回退，encodeType 决定上游给的容器格式。 */
@@ -123,6 +123,7 @@ export async function fetchNewSongs(cookie: string, signal?: AbortSignal): Promi
       album: song?.album?.name ?? '',
       durationMs: numberOr(song?.duration),
       coverUrl: imageUrl(item.picUrl ?? song?.album?.picUrl, NCM_IMAGE_SIZE.xs),
+      coverLargeUrl: httpsUrl(item.picUrl ?? song?.album?.picUrl),
       fee: numberOr(song?.fee),
       ...(song?.noCopyrightRcmd != null ? { noCopyright: true } : {}),
     }

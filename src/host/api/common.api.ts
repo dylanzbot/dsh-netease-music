@@ -173,6 +173,7 @@ export function mapSong(raw: RawSearchSong): NcmSongDTO {  const rawArtists = ra
     album: album?.name ?? '',
     durationMs: numberOr(raw.dt ?? raw.duration),
     coverUrl: imageUrl(album?.picUrl, NCM_IMAGE_SIZE.xs),
+    coverLargeUrl: httpsUrl(album?.picUrl),
     fee: numberOr(raw.fee),
     ...(raw.noCopyrightRcmd != null ? { noCopyright: true } : {}),
   }

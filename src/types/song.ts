@@ -16,6 +16,8 @@ export interface NcmSongDTO {
   readonly album: string
   readonly durationMs: number
   readonly coverUrl: string
+  /** 歌曲播放页展开后的原图专辑封面；兼容旧数据时可为空。 */
+  readonly coverLargeUrl?: string
   /** 0 免费 / 1 VIP / 8 等，仅用于展示提示。 */
   readonly fee: number
   /** 上游 `noCopyrightRcmd` 非空：无版权 / 不可播放。 */
