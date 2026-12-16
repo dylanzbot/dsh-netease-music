@@ -1,6 +1,6 @@
 # 宿主端（`src/host/`）架构与设计说明
 
-> 记录时间：2026-11-15
+> 记录时间：2026-11-15；更新：2026-12-16（补充歌词路由与高清封面映射）
 > 来源：从 `src/host/**` 源码中提取整理的设计要点，与客户端文档 [client-architecture.md](./client-architecture.md) 对称。
 > 相关文档：接口清单见 [api-reference.md](./api-reference.md)；上游接口约束见 [upstream-notes.md](./upstream-notes.md)；
 > MV / 搜索 / 图片等专项见 [mv-playback.md](./mv-playback.md) / [search-multi-type.md](./search-multi-type.md) / [image-loading.md](./image-loading.md)。
@@ -82,9 +82,10 @@ index.ts → routes/* → services/* → api/* → utils/* → constants / types
 
 ## 4. API 层（`api/`）
 
-- 按领域拆分：`common`（共享基础）/ `auth`（扫码）/ `account`（登录态/会员）/ `user`（资料/关系）/ `playlist` / `song` / `artist` / `comment` / `listen`（听歌足迹）。统一从 `api/index.ts` barrel 导出，**services 只从 barrel 取，不依赖具体文件**。
+- 按领域拆分：`common`（共享基础）/ `auth`（扫码）/ `account`（登录态/会员）/ `user`（资料/关系）/ `playlist` / `song`（播放地址 / 歌词 / 喜欢）/ `artist` / `comment` / `listen`（听歌足迹）。统一从 `api/index.ts` barrel 导出，**services 只从 barrel 取，不依赖具体文件**。
 - 每个 `fetch*` 函数签名固定为 `(业务参数..., cookie, signal?)`，内部：调上游 → 校验 `code` → 映射 DTO。
 - **DTO 映射**集中在 api 层：`mapSong` / `mapPlaylist` / `mapAlbumCard` / `mapArtistCard` / `mapRelationUser` 等，把上游原始结构（`Raw*`）收敛成 `src/types/**` 的 DTO。
+- **歌曲封面双档**：`mapSong` 同时产出 `coverUrl`（列表小图，`?param=100y100`）与 `coverLargeUrl`（仅升 https、不裁切的原始封面 URL），供歌曲播放层展示和导出高清封面；详见 [image-loading.md](./image-loading.md)。
 - **错误**：上游 `code !== 200` 抛 `NcmApiError(code, message)`（保留上游数字 code，供 service 判断 301/302 登录失效、501 幂等等）。
 
 ### 4.1 `common.api.ts` —— 共享基础

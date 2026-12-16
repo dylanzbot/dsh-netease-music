@@ -1,6 +1,6 @@
 # 客户端（`src/client/`）架构与组件设计说明
 
-> 记录时间：2026-11-14；更新：2026-11-16（新增 §9「全局机制」并同步目录树）
+> 记录时间：2026-11-14；更新：2026-12-16（新增歌曲播放层、歌词 / 封面导出与音质会员态回退说明）
 > 来源：从 `src/client/**` 源码注释中提取整理的设计要点（对外发布前的精简版留档）。
 > 相关文档：宿主端架构见 [host-architecture.md](./host-architecture.md)；接口清单见 [api-reference.md](./api-reference.md)；
 > 构建/双半侧结构见 [FAQ.md](./FAQ.md)；表情见 [emoji-rendering.md](./emoji-rendering.md)；
@@ -69,6 +69,8 @@ src/client/
 | `NcmSongTable` | 通用歌曲表格（歌单/歌手/专辑弹窗共用），列按场景开关（`showArtist` / `showAlbum`）。 |
 | `NcmTags`（`NcmVipTag`/`NcmSvipTag`/`NcmNoCopyrightTag`/`NcmSongTag`） | 统一标签：会员 / 超级会员 / 无版权。`size` 区分尺寸；保留 legacy 样式备用。会员标签表示「歌曲需要会员」，与账号是否会员无关；`hasVip` 参数已废弃不再读取。 |
 | `NcmPlayingBars` | 「正在播放」波动线条，替代队列序号；暂停时静止并降透明度。 |
+| `NcmSongPage` | 歌曲播放层：点击播放栏封面展开，覆盖主内容区并遮住右侧导航；左侧高清专辑图 + 导出菜单，右侧标题 / 歌手 / 滚动歌词；展开 / 收起带过渡，Esc 与关闭按钮均可收起。 |
+| `LyricsView` | 按当前时间定位高亮歌词并平滑滚动；原文行在上、翻译行在下；上下遮罩均为渐隐，避免顶部截断观感。 |
 | `NcmToast` | 轻提示，z-index 全局分配。 |
 | `NcmErrorBoundary` | 面板级渲染错误兜底，见 §9.1。 |
 | `NcmSkeleton` | 页面级加载骨架屏，见 §9.4。 |
@@ -87,7 +89,10 @@ src/client/
 - **loadAndPlay**：只有真正拿到播放地址并 `play()` 成功后才切换 `current`；目标歌曲因版权/VIP 不可播时，旧歌继续播放，
   避免「播放条显示下一首、实际还在放上一首」。
 - **评论数拉取**：best-effort，失败保持 null；因为请求发起时 `current` 可能还是上一首，判断「是否串歌」必须 await 后再读一次 `current`。
-- **切换音质**：只持久化设置并更新状态；当前有歌时按新音质重新取地址、从当前进度继续，上游不支持则回滚并提示。
+- **切换音质**：先按账号会员态校验档位，再持久化设置并更新状态；当前有歌时按新音质重新取地址、从当前进度继续，上游不支持则回滚并提示。
+- **会员态与音质回退**：`setVipStatus(vipType)` 同步 `hasVip` / `isSvip`，并把不可用的已选档位归一化到当前权益允许的最高档（无会员为 `higher`，普通会员最高 `jyeffect`，SVIP 最高 `vivid`）；初始化读取持久化音质时也按无会员态归一化，避免会员过期后刷新回到 VIP 档位。
+- **歌词**：`useSongLyric` 在播放层展开时按当前歌曲拉取 `/api/ncm/song/lyric`，切换歌曲或收起时中止在途请求；`findLyricIndex` 供视图按播放时间定位当前行。`LyricLineVO.translation` 保存逐行翻译，无翻译时为空。
+- **导出**：`utils/lyric-export.ts` 生成 LRC，支持原文 / 翻译 / 原文+翻译三种模式，文件名为「歌手 - 歌曲（范围）.lrc」；`utils/image-export.ts` 读取高清封面原图字节，Desktop 优先走 dsh 文件保存接口，Web 回退 `<a download>`，文件名后缀为「封面图」。
 - **与 MV 互斥**：MV 内联播放前调 `pausePlaybackIfPlaying()` 暂停音乐，避免两路声音同时响。
 
 ---

@@ -16,7 +16,7 @@
 - 全量构建：`npm run build` —— 宿主 → shared → wrapper → client → CSS 内联 → `tsc` 产出 `.d.ts` 到 `lib/`
 - 构建 + 监听（仅浏览器侧）：`npm run dev`
 - 类型检查：`npm run typecheck`
-- 全部测试：`npm test`（30 个文件 / 256 个用例）
+- 全部测试：`npm test`（当前 37 个文件通过 / 277 个用例通过，另有 2 个跳过文件与 2 个 todo）
 - 单个测试文件：`npx vitest run tests/client/format.test.ts`
 - 按名称跑单个用例：`npx vitest run -t "formatCount"`
 - 覆盖率：`npm run test:coverage`
