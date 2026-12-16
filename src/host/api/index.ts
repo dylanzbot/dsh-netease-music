@@ -66,6 +66,7 @@ export {
   DEFAULT_QUALITY_LEVEL,
   fetchLikedSongIds,
   fetchNewSongs,
+  fetchSongLyric,
   fetchSongUrl,
   fetchSongUrlByLevel,
   NCM_QUALITY_SPECS,
@@ -73,4 +74,5 @@ export {
   searchSongsWithTotal,
   setSongLike,
 } from './song.api.js'
+export { parseLrc } from './song.api.js'
 export type { NcmQualitySpec, NcmSongUrl } from './song.api.js'

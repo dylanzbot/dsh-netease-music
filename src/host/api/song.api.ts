@@ -4,7 +4,7 @@
  * @module @dylanzbot/dsh-netease-music/host/api/ncm-song
  */
 
-import type { NcmQualityLevel, NcmSongDTO } from '../../types/index.js'
+import type { NcmQualityLevel, NcmSongDTO, SongLyricVO } from '../../types/index.js'
 import { eapiPostWithCookie } from '../utils/eapi.js'
 import { weapiPost } from '../utils/weapi.js'
 import { csrfFromCookie } from '../../utils/ncm.js'
@@ -128,6 +128,59 @@ export async function fetchNewSongs(cookie: string, signal?: AbortSignal): Promi
       ...(song?.noCopyrightRcmd != null ? { noCopyright: true } : {}),
     }
   })
+}
+
+/** 从 LRC 文本里读取 offset（毫秒）。上游字段形如 `[offset:120]`。 */
+function parseLyricOffset(raw: string): number {
+  const match = /\[offset:\s*(-?\d+)\s*\]/i.exec(raw)
+  const value = match?.[1] === undefined ? 0 : Number(match[1])
+  return Number.isFinite(value) ? value : 0
+}
+
+/** 解析 LRC 文本为按时间升序的行数组。 */
+export function parseLrc(raw: string): LyricLineVO[] {
+  const offsetMs = parseLyricOffset(raw)
+  const lines: LyricLineVO[] = []
+  const metaPattern = /^\[(?:ar|ti|al|by|offset|length|tool|ve):/i
+
+  for (const sourceLine of raw.split(/\r?\n/)) {
+    const line = sourceLine.trim()
+    if (line === '' || metaPattern.test(line)) continue
+    const stamps = [...line.matchAll(/\[(\d+):(\d+(?:\.\d+)?)\]/g)]
+    if (stamps.length === 0) continue
+    const text = line.replace(/\[\d+:\d+(?:\.\d+)?\]/g, '').trim()
+    for (const stamp of stamps) {
+      const minutes = Number(stamp[1] ?? 0)
+      const seconds = Number(stamp[2] ?? 0)
+      if (!Number.isFinite(minutes) || !Number.isFinite(seconds)) continue
+      const time = Math.max(0, minutes * 60 + seconds + offsetMs / 1000)
+      lines.push({ time, text })
+    }
+  }
+
+  return lines.sort((left, right) => left.time - right.time)
+}
+
+/** 拉取并标准化歌曲歌词。 */
+export async function fetchSongLyric(id: number, cookie: string, signal?: AbortSignal): Promise<SongLyricVO> {
+  const { body } = await weapiPost('/song/lyric', {
+    id,
+    lv: 1,
+    kv: 1,
+    tv: 0,
+    csrf_token: csrfFromCookie(cookie),
+  }, cookie, signal)
+
+  const data = body as {
+    lrc?: { lyric?: string }
+    pureMusic?: boolean
+  }
+  const raw = data.lrc?.lyric ?? ''
+  return {
+    songId: id,
+    lines: parseLrc(raw),
+    instrumental: data.pureMusic === true || (raw === '' && data.pureMusic !== false),
+  }
 }
 
 /** 上游响应里的单条歌曲地址。 */

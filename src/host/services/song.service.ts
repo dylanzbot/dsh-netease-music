@@ -9,6 +9,7 @@ import {
   ALLOWED_QUALITY_LEVELS,
   DEFAULT_QUALITY_LEVEL,
   fetchLikedSongIds,
+  fetchSongLyric,
   fetchSongUrlByLevel,
   setSongLike,
 } from '../api/index.js'
@@ -39,6 +40,11 @@ export async function getSongUrl(
 /** 读取「我喜欢的音乐」歌曲 ID 列表。 */
 export async function getLikedSongIds(): Promise<number[]> {
   return fetchLikedSongIds(requireCookie())
+}
+
+/** 获取标准化歌曲歌词。 */
+export async function getSongLyric(songId: number): Promise<Awaited<ReturnType<typeof fetchSongLyric>>> {
+  return fetchSongLyric(songId, requireCookie())
 }
 
 /** 喜欢 / 取消喜欢一首歌。 */

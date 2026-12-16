@@ -20,6 +20,7 @@ export enum HostApiPath {
   SearchMulti = '/api/ncm/search/multi',
   Discover = '/api/ncm/discover',
   SongUrl = '/api/ncm/song/url',
+  SongLyric = '/api/ncm/song/lyric',
   SongLiked = '/api/ncm/song/liked',
   SongLike = '/api/ncm/song/like',
   PlaylistDetail = '/api/ncm/playlist/detail',

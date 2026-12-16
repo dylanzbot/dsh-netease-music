@@ -1,0 +1,32 @@
+/* 播放层歌词区域。 */
+
+.ncm-lyrics {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  scrollbar-width: none;
+}
+
+.ncm-lyrics::-webkit-scrollbar {
+  display: none;
+}
+
+.ncm-lyrics__inner {
+  padding: 42% 0;
+}
+
+.ncm-lyrics__line {
+  margin: 0 0 18px;
+  color: var(--ncm-muted);
+  font-size: 16px;
+  line-height: 1.65;
+  transition: color 0.18s ease, opacity 0.18s ease;
+}
+
+.ncm-lyrics__line--active {
+  color: var(--ncm-ink);
+  font-size: 18px;
+  font-weight: 600;
+}

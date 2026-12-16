@@ -7,6 +7,7 @@
 export * from './artist.js'
 export * from './auth.js'
 export * from './comment.js'
+export * from './lyric.js'
 export * from './player.js'
 export * from './playlist.js'
 export * from './search.js'

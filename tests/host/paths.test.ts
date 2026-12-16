@@ -3,6 +3,7 @@ import { AccountApiPath } from '../../src/client/api/account.api.js'
 import { ArtistApiPath } from '../../src/client/api/artist.api.js'
 import { AuthApiPath } from '../../src/client/api/auth.api.js'
 import { CommentApiPath } from '../../src/client/api/comment.api.js'
+import { LyricApiPath } from '../../src/client/api/lyric.api.js'
 import { PlaylistApiPath } from '../../src/client/api/playlist.api.js'
 import { SettingsApiPath } from '../../src/client/api/settings.api.js'
 import { SongApiPath } from '../../src/client/api/song.api.js'
@@ -16,6 +17,7 @@ const clientPaths = [
   ...Object.values(SongApiPath),
   ...Object.values(PlaylistApiPath),
   ...Object.values(CommentApiPath),
+  ...Object.values(LyricApiPath),
   ...Object.values(UserApiPath),
   ...Object.values(ArtistApiPath),
 ]
