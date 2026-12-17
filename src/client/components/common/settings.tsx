@@ -3,6 +3,7 @@
 import type { NcmSettingsDTO } from '../../../types/index.js'
 import { useEffect, useState } from 'react'
 import { getSettings, saveSettings } from '../../api/settings.api.js'
+import { ISSUES_URL } from '../../constants/links.js'
 import { PLUGIN_VERSION } from '../../constants/version.js'
 import { buildLogExport, downloadLogs } from '../../utils/logger.js'
 import './settings.css'
@@ -91,6 +92,16 @@ export function NcmSettingsSection() {
         <div className="ncm-settings__actions">
           <button type="button" className="ncm-settings__btn ncm-btn" onClick={downloadLogs}>导出诊断日志</button>
           <button type="button" className="ncm-settings__btn ncm-btn" onClick={() => void copyLogs()}>复制日志</button>
+          {ISSUES_URL === '' ? null : (
+            <a
+              className="ncm-settings__btn ncm-btn"
+              href={ISSUES_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              问题反馈
+            </a>
+          )}
         </div>
         {notice !== null ? <p className="ncm-settings__notice">{notice}</p> : null}
       </section>

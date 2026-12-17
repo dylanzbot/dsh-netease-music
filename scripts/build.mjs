@@ -18,6 +18,8 @@ const WATCH = process.argv.includes('--watch')
 const pkg = JSON.parse(await readFile(join(PKG_DIR, 'package.json'), 'utf8'))
 const ID = pkg.name
 
+const ISSUES_URL = typeof pkg.bugs?.url === 'string' ? pkg.bugs.url : ''
+
 /**
  * dsh Web 壳子冻结进 module table 的「共享模块白名单」。
  *
@@ -147,6 +149,7 @@ const clientConfig = {
   jsx: 'react-jsx',
   define: {
     __NCM_PLUGIN_VERSION__: JSON.stringify(pkg.version),
+    __NCM_ISSUES_URL__: JSON.stringify(ISSUES_URL),
   },
   deps: {
     neverBundle: keepExternal,

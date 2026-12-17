@@ -9,6 +9,9 @@
     "type": "git",
     "url": "git+https://github.com/dylanzbot/dsh-netease-music.git"
   },
+  "bugs": {
+    "url": "https://github.com/dylanzbot/dsh-netease-music/issues"
+  },
   "homepage": "https://github.com/dylanzbot/dsh-netease-music#readme",
   "main": "lib/index.js",
   "types": "lib/index.d.ts",

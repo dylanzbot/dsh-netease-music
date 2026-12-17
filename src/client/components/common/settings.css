@@ -117,10 +117,14 @@
 
 /* 尺寸只在这里；皮肤统一走共享的 .ncm-btn（见 styles/controls.css）。 */
 .ncm-settings__btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   height: 28px;
   padding: 0 12px;
   border-radius: 8px;
   font-size: 11px;
+  text-decoration: none;
 }
 
 .ncm-settings__notice {
