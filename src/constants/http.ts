@@ -15,6 +15,7 @@ export const HEADER_CACHE_CONTROL = 'cache-control'
 export const HEADER_REFERER = 'referer'
 export const HEADER_COOKIE = 'cookie'
 export const HEADER_CONTENT_DISPOSITION = 'content-disposition'
+export const HEADER_ACCEPT = 'accept'
 
 /** MIME 类型。 */
 export const CONTENT_TYPE_FORM_URLENCODED = 'application/x-www-form-urlencoded'

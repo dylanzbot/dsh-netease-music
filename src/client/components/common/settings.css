@@ -115,6 +115,15 @@
   margin-top: 12px;
 }
 
+.ncm-settings__actions--update {
+  align-items: center;
+}
+
+.ncm-settings__notice--inline {
+  margin: 0;
+  align-self: center;
+}
+
 /* 尺寸只在这里；皮肤统一走共享的 .ncm-btn（见 styles/controls.css）。 */
 .ncm-settings__btn {
   display: inline-flex;
@@ -128,7 +137,6 @@
 }
 
 .ncm-settings__notice {
-  margin: 10px 0 0;
   color: var(--ncm-muted, #72737a);
   font-size: 11px;
 }

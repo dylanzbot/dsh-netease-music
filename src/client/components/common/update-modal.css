@@ -1,0 +1,113 @@
+/* 版本更新提醒弹窗。 */
+
+.ncm-update-modal {
+  width: 460px;
+  max-width: calc(100vw - 48px);
+  padding: 0;
+  overflow: hidden;
+}
+
+.ncm-update-modal__body {
+  padding: 22px 22px 12px;
+}
+
+.ncm-update-modal__title {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 4px 10px;
+  margin: 0 0 10px;
+  color: var(--ncm-ink);
+  font-size: 16px;
+  font-weight: 600;
+  line-height: 23px;
+}
+
+.ncm-update-modal__title-text {
+  flex: 0 0 auto;
+}
+
+.ncm-update-modal__message {
+  margin: 0;
+  color: var(--ncm-muted);
+  font-size: 12px;
+  line-height: 19px;
+}
+
+.ncm-update-modal__version-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+}
+
+.ncm-update-modal__version-current {
+  color: var(--ncm-muted);
+  font-size: 12px;
+}
+
+.ncm-update-modal__version-arrow {
+  color: var(--ncm-muted);
+  font-size: 13px;
+}
+
+.ncm-update-modal__version-latest {
+  color: var(--ncm-accent);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+}
+
+.ncm-update-modal__instructions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.ncm-update-modal__command {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 4px 8px;
+  padding: 10px 12px;
+  border: 0.5px solid var(--ncm-hairline);
+  border-radius: 10px;
+  background: var(--ncm-paper);
+}
+
+.ncm-update-modal__command-label {
+  color: var(--ncm-muted);
+  font-size: 10px;
+}
+
+.ncm-update-modal__copy {
+  grid-row: 1 / 3;
+  grid-column: 2;
+  align-self: center;
+  height: 30px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 11px;
+}
+
+.ncm-update-modal__code {
+  overflow-wrap: anywhere;
+  color: var(--ncm-ink);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 11px;
+  line-height: 17px;
+}
+
+.ncm-update-modal__link {
+  display: inline-block;
+  margin-top: 12px;
+  color: var(--ncm-accent);
+  font-size: 11px;
+  text-decoration: none;
+}
+
+.ncm-update-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  padding: 10px 16px 14px;
+}
+

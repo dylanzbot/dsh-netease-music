@@ -19,6 +19,14 @@ const pkg = JSON.parse(await readFile(join(PKG_DIR, 'package.json'), 'utf8'))
 const ID = pkg.name
 
 const ISSUES_URL = typeof pkg.bugs?.url === 'string' ? pkg.bugs.url : ''
+const REPOSITORY = typeof pkg.repository?.url === 'string'
+  ? pkg.repository.url.replace(/^git\+/, '').replace(/^git:/, '').replace(/\.git$/, '').replace(/^https:\/\/github\.com\//, '')
+  : ''
+const PACKAGE_METADATA = {
+  name: pkg.name,
+  version: pkg.version,
+  repository: REPOSITORY,
+}
 
 /**
  * dsh Web 壳子冻结进 module table 的「共享模块白名单」。
@@ -150,6 +158,7 @@ const clientConfig = {
   define: {
     __NCM_PLUGIN_VERSION__: JSON.stringify(pkg.version),
     __NCM_ISSUES_URL__: JSON.stringify(ISSUES_URL),
+    __NCM_PACKAGE_METADATA__: JSON.stringify(PACKAGE_METADATA),
   },
   deps: {
     neverBundle: keepExternal,
@@ -188,6 +197,9 @@ const hostConfig = {
   // 不 clean lib/host 目录（和浏览器侧共用 lib，不能互删）。
   clean: false,
   sourcemap: true,
+  define: {
+    __NCM_PACKAGE_METADATA__: JSON.stringify(PACKAGE_METADATA),
+  },
   outputOptions: {
     // 关键：tsdown 默认会按格式给输出文件加扩展名（esm → .mjs）。这里强制
     // 输出 [name].js（无 .mjs 后缀），因为整包已由 package.json 声明为 ESM，

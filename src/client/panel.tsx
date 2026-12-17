@@ -20,6 +20,8 @@ import { NcmPlayerBar } from './components/player/player-bar.js'
 import { NcmSongPage } from './components/player/song-page.js'
 import { NcmRelationModal } from './components/user/relation-modal.js'
 import { NcmToast } from './components/base/toast.js'
+import { NcmUpdateModal } from './components/common/update-modal.js'
+import { dismissAutoCheck, useUpdateCheck } from './hooks/use-update-check.js'
 import { NcmCommentDrawer } from './components/comment/comment-drawer.js'
 import { loadLikedSongs, playSongs, playerNotice, setVipStatus, stopPlayback } from './player/engine.js'
 import { ApiError } from './utils/request.js'
@@ -59,11 +61,13 @@ export function NcmPanel() {
   const [relationKind, setRelationKind] = useState<'follows' | 'fans' | null>(null)
   const [commentSong, setCommentSong] = useState<NcmSongDTO | null>(null)
   const [nowPlayingOpen, setNowPlayingOpen] = useState(false)
+  const [update, setUpdate] = useState<{ version: string; currentVersion: string; url: string | null; packageName: string } | null>(null)
   const [settings, setSettings] = useState<NcmSettingsDTO>({ showFollowStats: true })
   const bootSeq = useRef(0)
   const toastTimer = useRef<number | null>(null)
   const mainContentRef = useRef<HTMLDivElement | null>(null)
   const nowPlayingTriggerRef = useRef<HTMLButtonElement | null>(null)
+  useUpdateCheck(setUpdate)
 
   /** 重新判断登录态并加载「我的」数据。 */
   const load = useCallback(async () => {
@@ -226,6 +230,17 @@ export function NcmPanel() {
   if (phase === 'booting') {
     return (
       <div className="ncm-panel">
+        <NcmUpdateModal
+          open={update !== null}
+          version={update?.version ?? ''}
+          currentVersion={update?.currentVersion ?? __NCM_PACKAGE_METADATA__.version}
+          url={update?.url ?? null}
+          packageName={update?.packageName ?? ''}
+          onClose={() => {
+            dismissAutoCheck()
+            setUpdate(null)
+          }}
+        />
         <LoadingPage />
       </div>
     )
@@ -234,6 +249,17 @@ export function NcmPanel() {
   if (phase === 'error') {
     return (
       <div className="ncm-panel">
+        <NcmUpdateModal
+          open={update !== null}
+          version={update?.version ?? ''}
+          currentVersion={update?.currentVersion ?? __NCM_PACKAGE_METADATA__.version}
+          url={update?.url ?? null}
+          packageName={update?.packageName ?? ''}
+          onClose={() => {
+            dismissAutoCheck()
+            setUpdate(null)
+          }}
+        />
         <ErrorPage message={errorText} onRetry={() => void load()} />
       </div>
     )
@@ -242,6 +268,17 @@ export function NcmPanel() {
   if (phase === 'guest' || me === null) {
     return (
       <div className="ncm-panel">
+        <NcmUpdateModal
+          open={update !== null}
+          version={update?.version ?? ''}
+          currentVersion={update?.currentVersion ?? __NCM_PACKAGE_METADATA__.version}
+          url={update?.url ?? null}
+          packageName={update?.packageName ?? ''}
+          onClose={() => {
+            dismissAutoCheck()
+            setUpdate(null)
+          }}
+        />
         <LoginPage onLoggedIn={() => void load()} />
       </div>
     )
@@ -353,6 +390,17 @@ export function NcmPanel() {
         />
 
         {toast !== null ? <NcmToast message={toast} /> : null}
+        <NcmUpdateModal
+          open={update !== null}
+          version={update?.version ?? ''}
+          currentVersion={update?.currentVersion ?? __NCM_PACKAGE_METADATA__.version}
+          url={update?.url ?? null}
+          packageName={update?.packageName ?? ''}
+          onClose={() => {
+            dismissAutoCheck()
+            setUpdate(null)
+          }}
+        />
       </div>
     </div>
   )

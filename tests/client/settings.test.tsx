@@ -16,6 +16,9 @@ vi.mock('../../src/client/constants/version.js', () => ({
 vi.mock('../../src/client/constants/links.js', () => ({
   ISSUES_URL: 'https://github.com/example/issues',
 }))
+vi.mock('../../src/client/api/version.api.js', () => ({
+  checkVersion: vi.fn(async () => ({ version: null, source: null, url: null, checkedAt: '' })),
+}))
 
 beforeEach(() => {
   vi.mocked(getSettings).mockResolvedValue({ showFollowStats: true })

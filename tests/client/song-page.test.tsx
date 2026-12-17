@@ -9,6 +9,14 @@ import { getPlayerState } from '../../src/client/player/engine.js'
 import { getSongLyric } from '../../src/client/api/lyric.api.js'
 
 vi.mock('../../src/client/api/lyric.api.js', () => ({ getSongLyric: vi.fn() }))
+vi.mock('../../src/client/api/version.api.js', () => ({
+  checkVersion: vi.fn(async () => ({ version: null, source: null, url: null, checkedAt: '' })),
+  VersionApiPath: { Version: '/api/ncm/version' },
+}))
+vi.mock('../../src/client/hooks/use-update-check.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/client/hooks/use-update-check.js')>()
+  return { ...actual, useUpdateCheck: vi.fn() }
+})
 
 vi.mock('../../src/client/api/account.api.js', () => ({
   getAuthStatus: vi.fn(),

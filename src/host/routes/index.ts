@@ -18,6 +18,7 @@ import { createRelationRouter } from './relation.js'
 import { createSearchRouter } from './search.route.js'
 import { createSettingsRouter } from './settings.route.js'
 import { createSongRouter } from './song.route.js'
+import { createVersionRouter } from './version.route.js'
 
 /**
  * 组装全部宿主路由。
@@ -29,6 +30,7 @@ export function createHostRouters(logger: Logger): HostRoute[] {
     ...createAuthRouter(logger),
     ...createAccountRouter(logger),
     ...createSettingsRouter(logger),
+    ...createVersionRouter(logger),
     ...createRelationRouter(logger),
     ...createSearchRouter(logger),
     ...createSongRouter(logger),

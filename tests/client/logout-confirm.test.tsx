@@ -12,6 +12,14 @@ vi.mock('../../src/client/api/account.api.js', () => ({
   logout: vi.fn(),
 }))
 vi.mock('../../src/client/api/settings.api.js', () => ({ getSettings: vi.fn() }))
+vi.mock('../../src/client/api/version.api.js', () => ({
+  checkVersion: vi.fn(async () => ({ version: null, source: null, url: null, checkedAt: '' })),
+  VersionApiPath: { Version: '/api/ncm/version' },
+}))
+vi.mock('../../src/client/hooks/use-update-check.js', async (importOriginal) => {
+  const actual = await importOriginal<typeof import('../../src/client/hooks/use-update-check.js')>()
+  return { ...actual, useUpdateCheck: vi.fn() }
+})
 vi.mock('../../src/client/api/playlist.api.js', () => ({
   getMyPlaylists: vi.fn(async () => ({ liked: null, playlists: [], collections: [] })),
   getPlaylistSongs: vi.fn(async () => []),

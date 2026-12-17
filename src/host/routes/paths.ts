@@ -15,6 +15,7 @@ export enum HostApiPath {
   Logout = '/api/ncm/auth/logout',
   Me = '/api/ncm/me',
   Settings = '/api/ncm/settings',
+  Version = '/api/ncm/version',
   Search = '/api/ncm/search',
   SearchLibrary = '/api/ncm/search/library',
   SearchMulti = '/api/ncm/search/multi',
