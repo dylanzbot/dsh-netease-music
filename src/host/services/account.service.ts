@@ -117,6 +117,7 @@ export async function getMe(): Promise<NcmMeDTO> {
   if (cached !== null && cached.cookie === cookie && Date.now() - cached.at < ME_CACHE_TTL_MS) {
     return cached.data
   }
+  if (cached !== null && cached.cookie === cookie) meCacheStore.current = null
 
   try {
     const account = await fetchAccount(cookie)

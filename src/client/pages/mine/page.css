@@ -266,10 +266,10 @@ body[data-ds-dark-theme] .ncm-mine__bg-glow {
 .ncm-hero__stats {
   display: flex;
   flex: 0 0 auto;
+  flex-wrap: wrap;
   align-items: stretch;
   margin-left: auto;
   padding-left: 22px;
-  border-left: 0.5px solid rgba(255, 255, 255, 0.13);
 }
 
 .ncm-mine__stat {
@@ -420,6 +420,29 @@ body[data-ds-dark-theme] .ncm-mine__bg-glow {
 /* 响应式                                                              */
 /* ------------------------------------------------------------------ */
 
+@media (max-width: 1280px) {
+  .ncm-hero__content {
+    flex-wrap: wrap;
+  }
+
+  .ncm-hero__stats {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    justify-content: center;
+    width: 100%;
+    margin-left: 0;
+    padding: 14px 0 0;
+    border-left: 0;
+    border-top: 0.5px solid rgba(255, 255, 255, 0.12);
+  }
+
+  .ncm-mine__stat {
+    min-width: 0;
+    padding: 8px 6px;
+    text-align: center;
+  }
+}
+
 @media (max-width: 1060px) {
   .ncm-mine__inner {
     padding-right: 84px;
@@ -435,11 +458,6 @@ body[data-ds-dark-theme] .ncm-mine__bg-glow {
     font-size: 28px;
   }
 
-  .ncm-mine__stat {
-    min-width: 64px;
-    padding: 0 12px;
-  }
-
   .ncm-mine__stat b {
     font-size: 22px;
   }
@@ -448,28 +466,6 @@ body[data-ds-dark-theme] .ncm-mine__bg-glow {
 @media (max-width: 860px) {
   .ncm-mine__inner {
     padding: 22px 80px 50px 24px;
-  }
-
-  .ncm-hero__content {
-    flex-wrap: wrap;
-  }
-
-  .ncm-hero__stats {
-    width: 100%;
-    margin-left: 0;
-    padding: 14px 0 0;
-    border-left: 0;
-    border-top: 0.5px solid rgba(255, 255, 255, 0.12);
-  }
-
-  .ncm-mine__stat {
-    flex: 1;
-    text-align: left;
-    padding: 0 16px;
-  }
-
-  .ncm-mine__stat:first-child {
-    padding-left: 0;
   }
 
   .ncm-avatar__wrap,
@@ -531,8 +527,7 @@ body[data-ds-dark-theme] .ncm-mine__bg-glow {
   }
 
   .ncm-mine__stat {
-    min-width: 0;
-    padding: 0 8px;
+    padding: 0 4px;
   }
 
   .ncm-mine__stat b {

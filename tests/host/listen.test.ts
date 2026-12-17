@@ -60,4 +60,20 @@ describe('fetchListenStats', () => {
       weekListenDays: undefined,
     })
   })
+
+  it('周报数据块为 null 时保留累计听歌时长', async () => {
+    stubFetch((path) => {
+      if (path.endsWith('/listen/data/total')) return { code: 200, data: { totalDuration: 6483665 } }
+      return {
+        code: 200,
+        data: { listenTimeDistributionBlock: null },
+      }
+    })
+
+    expect(await fetchListenStats('cookie')).toEqual({
+      totalDurationSeconds: 6483665,
+      weekPlayMinutes: undefined,
+      weekListenDays: undefined,
+    })
+  })
 })

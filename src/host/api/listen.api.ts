@@ -44,11 +44,11 @@ export async function fetchListenStats(cookie: string, signal?: AbortSignal): Pr
     const body = weekResult.value.body as {
       code?: number
       data?: {
-        listenTimeDistributionBlock?: { playDuration?: number; listenDays?: number }
+        listenTimeDistributionBlock?: { playDuration?: number; listenDays?: number } | null
       }
     }
     const block = body.data?.listenTimeDistributionBlock
-    if (body.code === 200 && block !== undefined) {
+    if (body.code === 200 && block !== null && typeof block === 'object') {
       if (typeof block.playDuration === 'number') weekPlayMinutes = block.playDuration
       if (typeof block.listenDays === 'number') weekListenDays = block.listenDays
     }

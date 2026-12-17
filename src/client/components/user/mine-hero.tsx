@@ -148,13 +148,19 @@ export function MineHero({ me, showFollowStats, onOpenRelation }: MineHeroProps)
           {me.listenStats?.weekPlayMinutes !== undefined ? (
             <div className="ncm-mine__stat">
               <b>{formatListenMinutesValue(me.listenStats.weekPlayMinutes)}</b>
-              <span>最近一周（分钟）</span>
+              <span>本周听歌（分钟）</span>
             </div>
           ) : null}
           {me.listenStats?.totalDurationSeconds !== undefined ? (
             <div className="ncm-mine__stat">
               <b>{formatListenHoursValue(me.listenStats.totalDurationSeconds)}</b>
-              <span>所有时间（小时）</span>
+              <span>听歌时长（小时）</span>
+            </div>
+          ) : null}
+          {me.listenStats?.weekListenDays !== undefined ? (
+            <div className="ncm-mine__stat">
+              <b>{formatCount(me.listenStats.weekListenDays)}</b>
+              <span>本周听歌（天）</span>
             </div>
           ) : null}
           <div className="ncm-mine__stat">
