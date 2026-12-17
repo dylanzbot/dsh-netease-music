@@ -145,6 +145,9 @@ const clientConfig = {
   clean: false,
   sourcemap: true,
   jsx: 'react-jsx',
+  define: {
+    __NCM_PLUGIN_VERSION__: JSON.stringify(pkg.version),
+  },
   deps: {
     neverBundle: keepExternal,
     alwaysBundle: (specifier) => !keepExternal(specifier),

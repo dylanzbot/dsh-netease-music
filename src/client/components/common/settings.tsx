@@ -3,6 +3,7 @@
 import type { NcmSettingsDTO } from '../../../types/index.js'
 import { useEffect, useState } from 'react'
 import { getSettings, saveSettings } from '../../api/settings.api.js'
+import { PLUGIN_VERSION } from '../../constants/version.js'
 import { buildLogExport, downloadLogs } from '../../utils/logger.js'
 import './settings.css'
 
@@ -57,7 +58,7 @@ export function NcmSettingsSection() {
   return (
     <div className="ncm-settings">
       <header className="ncm-settings__head">
-        <h2 className="ncm-settings__title">网易云音乐</h2>
+        <h2 className="ncm-settings__title">网易云音乐 - v{PLUGIN_VERSION}</h2>
         <p className="ncm-settings__sub">管理网易云音乐在 dsh 中的显示选项。</p>
       </header>
 
