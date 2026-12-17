@@ -1,5 +1,6 @@
 /* 网易云音乐播放器引擎（浏览器侧单例）。 */
 
+import type { MouseEvent as ReactMouseEvent } from 'react'
 import type { NcmPlayerStateVO, NcmQualityLevel, NcmSongDTO, PlaybackUnavailableReason } from '../../types/index.js'
 import {
   DEFAULT_SONG_QUALITY,
@@ -12,6 +13,9 @@ import { getComments } from '../api/comment.api.js'
 import { createEmitter, createStore } from '../utils/pubsub.js'
 import { logError, logWarn } from '../utils/logger.js'
 import { MSG_OPERATION_FAILED, MSG_PLAY_FAILED } from '../constants/message.js'
+
+/** 自动跳过不可播歌曲时，最多往下探测多少首；避免异常队列导致无限请求。 */
+const MAX_AUTO_SKIP_ATTEMPTS = 50
 
 /** 本地存储：用户选择的音质。 */
 const QUALITY_STORAGE_KEY = 'dsh-netease-music:quality'
@@ -145,12 +149,15 @@ let audio: HTMLAudioElement | null = null
 let playSeq = 0
 /** 最近一次真正开始播放的请求代次（用于区分 audio error 的归属）。 */
 let activePlaySeq = 0
+/** 自动连续跳过中的请求代次（与用户显式切歌区分）。 */
+let autoSkipSeq = 0
 /** timeupdate 节流时间戳：约每 500ms 通知一次，避免订阅者高频重渲染。 */
 let lastTimeUpdate = 0
 
 /** 递增代次，使所有在途的 loadAndPlay 立即失效。 */
 function invalidatePlayback(): void {
   playSeq += 1
+  autoSkipSeq += 1
 }
 
 /** 随机播放 / 上一首使用的播放历史（存队列下标）。 */
@@ -163,6 +170,22 @@ function rememberPlay(index: number): void {
   playHistory = playHistory.slice(0, historyCursor + 1)
   playHistory.push(index)
   historyCursor = playHistory.length - 1
+}
+
+/** 随机模式下挑一个与当前歌不同的队列下标（队列长度大于 1 时使用）。 */
+function randomQueueIndex(
+  currentIndex: number,
+  queueLength: number,
+  currentSongId: number,
+  queue: readonly NcmSongDTO[],
+): number {
+  for (let attempt = 0; attempt < MAX_AUTO_SKIP_ATTEMPTS; attempt += 1) {
+    const index = Math.floor(Math.random() * queueLength)
+    if (index === currentIndex) continue
+    if (queue[index]?.id === currentSongId) continue
+    return index
+  }
+  return (currentIndex + 1) % queueLength
 }
 
 /** 读取当前状态（供 useNcmPlayer 初始化）。 */
@@ -209,7 +232,10 @@ function ensureAudio(): HTMLAudioElement | null {
   })
   audio.addEventListener('play', () => emit({ playing: true, loading: false }))
   audio.addEventListener('pause', () => emit({ playing: false }))
-  audio.addEventListener('ended', () => next())
+  audio.addEventListener('ended', () => {
+    emit({ playing: false })
+    next({ autoSkip: true })
+  })
   audio.addEventListener('error', (event) => {
     // 旧请求被新切歌中断时，浏览器也可能在共享 audio 上抛 error；不算真实失败。
     if (activePlaySeq !== playSeq) return
@@ -238,8 +264,22 @@ async function loadCommentCount(songId: number): Promise<void> {
   }
 }
 
-async function loadAndPlay(song: NcmSongDTO, targetIndex: number, nextQueue?: readonly NcmSongDTO[]): Promise<void> {
+/**
+ * 加载并播放一首歌。
+ *
+ * `autoSkip` 来自「已播歌曲 natural ended」触发的自动下一首：遇到会员 / 版权
+ * 不可播时继续沿队列探测，而不是把播放停在一首用户根本听不到的歌上。用户手动
+ * 点下一首时仍只提示一次，保留原有的显式操作语义。
+ */
+async function loadAndPlay(
+  song: NcmSongDTO,
+  targetIndex: number,
+  nextQueue?: readonly NcmSongDTO[],
+  options: { readonly autoSkip?: boolean; readonly skipAttempt?: number } = {},
+): Promise<void> {
   const seq = ++playSeq
+  const skipSeq = options.autoSkip === true ? autoSkipSeq : 0
+  const skipAttempt = options.skipAttempt ?? 0
   emit({ loading: true, error: null })
   // 换歌：先清空评论数（异步拉取放到播放成功、current 设置之后，避免串歌判断失效）。
   emit({ commentCount: null })
@@ -258,6 +298,23 @@ async function loadAndPlay(song: NcmSongDTO, targetIndex: number, nextQueue?: re
           ? `《${song.name}》需要黑胶会员，暂时无法播放`
           : `《${song.name}》无版权，暂时无法播放`,
       )
+      if (skipSeq !== 0 && skipSeq === autoSkipSeq && skipAttempt < MAX_AUTO_SKIP_ATTEMPTS) {
+        const state = store.get()
+        const nextIndex = state.queue.length === 0
+          ? -1
+          : state.shuffle && state.queue.length > 1
+            ? randomQueueIndex(state.index, state.queue.length, song.id, state.queue)
+            : (targetIndex + 1) % state.queue.length
+        if (nextIndex >= 0) {
+          const nextSong = state.queue[nextIndex]
+          if (nextSong !== undefined && nextSong.id !== song.id) {
+            void loadAndPlay(nextSong, nextIndex, undefined, {
+              autoSkip: true,
+              skipAttempt: skipAttempt + 1,
+            })
+          }
+        }
+      }
       return
     }
 
@@ -273,6 +330,7 @@ async function loadAndPlay(song: NcmSongDTO, targetIndex: number, nextQueue?: re
     activePlaySeq = seq
     await target.play()
     if (seq !== playSeq) return // play() 期间又被切歌，忽略旧结果
+    if (skipSeq !== 0 && skipSeq === autoSkipSeq) autoSkipSeq += 1
     const nextUnavailable = { ...store.get().unavailable }
     delete nextUnavailable[song.id]
     rememberPlay(targetIndex)
@@ -358,26 +416,28 @@ export function playPrevious(): void {
   if (song !== undefined) void loadAndPlay(song, index)
 }
 
-/** 下一首。 */
-export function next(): void {
+/** 下一首；`autoSkip` 只应由音频 natural ended 事件传入。 */
+export function next(options: { readonly autoSkip?: boolean } | ReactMouseEvent = {}): void {
   const state = store.get()
   if (state.queue.length === 0) return
+  const autoSkip = 'autoSkip' in options && options.autoSkip === true
+  if (autoSkip) autoSkipSeq += 1
   let index = state.index
   if (state.shuffle) {
     // 随机播放：尽量避免连续重复当前歌曲。
     if (state.queue.length === 1) {
       index = 0
     } else {
-      do {
-        index = Math.floor(Math.random() * state.queue.length)
-      } while (index === state.index)
+      index = randomQueueIndex(state.index, state.queue.length, state.current?.id ?? -1, state.queue)
     }
   } else {
     // 随机播放关闭 == 顺序播放：按队列顺序循环下一首。
     index = (state.index + 1) % state.queue.length
   }
   const song = state.queue[index]
-  if (song !== undefined) void loadAndPlay(song, index)
+  if (song !== undefined) {
+    void loadAndPlay(song, index, undefined, autoSkip ? { autoSkip: true } : {})
+  }
 }
 
 /** 跳转进度（秒）。 */
