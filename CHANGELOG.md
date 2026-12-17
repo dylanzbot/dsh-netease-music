@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.3.1](https://github.com/dylanzbot/dsh-netease-music/compare/v1.3.0...v1.3.1) (2026-12-17)
+
+
+### 修复
+
+* **test:** 修复测试用例失败的问题 ([c5a6444](https://github.com/dylanzbot/dsh-netease-music/commit/c5a6444214c78e4a934db6730cd122356aa9c6aa))
+
 ## [1.3.0](https://github.com/dylanzbot/dsh-netease-music/compare/v1.2.1...v1.3.0) (2026-12-17)
 
 
